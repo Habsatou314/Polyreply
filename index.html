@@ -1,0 +1,152 @@
+
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>POLYREPLY</title>
+<style>
+*{box-sizing:border-box}
+body{
+margin:0;
+font-family:Arial,sans-serif;
+background:#f3f5fb;
+color:#172554;
+}
+header{
+background:#172554;
+color:white;
+padding:25px 18px;
+text-align:center;
+}
+header h1{margin:0;font-size:30px}
+header p{margin:8px 0 0;color:#dbeafe}
+main{
+max-width:650px;
+margin:30px auto;
+padding:20px;
+}
+.card{
+background:white;
+padding:22px;
+border-radius:16px;
+box-shadow:0 4px 18px #00000012;
+}
+label{
+display:block;
+font-weight:bold;
+margin:15px 0 8px;
+}
+select,textarea{
+width:100%;
+padding:13px;
+border:1px solid #cbd5e1;
+border-radius:9px;
+font-size:16px;
+}
+textarea{height:130px;resize:vertical}
+button{
+width:100%;
+padding:15px;
+margin-top:18px;
+border:0;
+border-radius:9px;
+background:#2563eb;
+color:white;
+font-size:16px;
+font-weight:bold;
+cursor:pointer;
+}
+button:hover{background:#1d4ed8}
+#result{
+margin-top:20px;
+padding:15px;
+background:#eff6ff;
+border-radius:9px;
+min-height:60px;
+white-space:pre-wrap;
+}
+footer{text-align:center;color:#64748b;padding:25px}
+</style>
+</head>
+<body>
+
+<header>
+<h1>🌍 POLYREPLY</h1>
+<p>La communication sans frontières pour les entreprises</p>
+</header>
+
+<main>
+<div class="card">
+<h2>Traducteur intelligent</h2>
+<p>Traduisez vos messages pour communiquer avec le monde entier.</p>
+
+<label>Langue du message</label>
+<select id="source">
+<option value="fr">Français</option>
+<option value="en">Anglais</option>
+<option value="es">Espagnol</option>
+<option value="de">Allemand</option>
+<option value="it">Italien</option>
+<option value="ar">Arabe</option>
+</select>
+
+<label>Langue de traduction</label>
+<select id="target">
+<option value="en">Anglais</option>
+<option value="fr">Français</option>
+<option value="es">Espagnol</option>
+<option value="de">Allemand</option>
+<option value="it">Italien</option>
+<option value="ar">Arabe</option>
+<option value="pt">Portugais</option>
+<option value="zh">Chinois</option>
+</select>
+
+<label>Votre message professionnel</label>
+<textarea id="message" placeholder="Écrivez votre message ici..."></textarea>
+
+<button onclick="translateText()">Traduire mon message</button>
+
+<div id="result">Votre traduction apparaîtra ici.</div>
+</div>
+</main>
+
+<footer>
+© 2026 POLYREPLY - Tous droits réservés
+</footer>
+
+<script>
+async function translateText(){
+const message=document.getElementById("message").value.trim();
+const source=document.getElementById("source").value;
+const target=document.getElementById("target").value;
+const result=document.getElementById("result");
+
+if(!message){
+result.textContent="Veuillez écrire un message.";
+return;
+}
+
+result.textContent="Traduction en cours...";
+
+try{
+const url="https://api.mymemory.translated.net/get?q="+
+encodeURIComponent(message)+"&langpair="+source+"|"+target;
+
+const response=await fetch(url);
+const data=await response.json();
+
+if(data.responseStatus===200){
+result.textContent=data.responseData.translatedText;
+}else{
+result.textContent="La traduction n'est pas disponible pour le moment.";
+}
+}catch(error){
+result.textContent="Impossible de traduire. Vérifiez votre connexion Internet.";
+}
+}
+</script>
+
+</body>
+</html>
