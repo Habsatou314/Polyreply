@@ -1,1 +1,88 @@
 
+
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>POLYREPLY</title>
+<style>
+body {
+  font-family: Arial, sans-serif;
+  background: #f3f5fa;
+  margin: 0;
+  padding: 20px;
+}
+header {
+  background: #172554;
+  color: white;
+  padding: 25px;
+  text-align: center;
+  border-radius: 12px;
+}
+main {
+  max-width: 650px;
+  margin: 30px auto;
+  background: white;
+  padding: 25px;
+  border-radius: 12px;
+}
+textarea, select, button {
+  width: 100%;
+  padding: 13px;
+  margin-top: 12px;
+  box-sizing: border-box;
+  font-size: 16px;
+}
+button {
+  background: #2563eb;
+  color: white;
+  border: none;
+  border-radius: 8px;
+  cursor: pointer;
+}
+#resultat {
+  margin-top: 20px;
+  padding: 15px;
+  background: #eff6ff;
+  white-space: pre-wrap;
+}
+</style>
+</head>
+<body>
+<header>
+<h1>POLYREPLY</h1>
+<p>La communication sans frontières pour les entreprises</p>
+</header>
+<main>
+<h2>Traducteur intelligent</h2>
+<p>Écris ton message et choisis la langue.</p>
+<textarea id="message" rows="5" placeholder="Écris ton message ici..."></textarea>
+<select id="langue">
+<option value="English">Anglais</option>
+<option value="French">Français</option>
+<option value="Spanish">Espagnol</option>
+<option value="German">Allemand</option>
+<option value="Arabic">Arabe</option>
+<option value="Italian">Italien</option>
+<option value="Portuguese">Portugais</option>
+</select>
+<button onclick="traduire()">Traduire mon message</button>
+<div id="resultat"></div>
+</main>
+<script>
+async function traduire() {
+ const message = document.getElementById("message").value.trim();
+ const langue = document.getElementById("langue").value;
+ const resultat = document.getElementById("resultat");
+
+ if (!message) {
+   resultat.textContent = "Écris d'abord un message.";
+   return;
+ }
+
+ resultat.textContent = "La fonction de traduction automatique sera bientôt disponible. POLYREPLY est en construction !";
+}
+</script>
+</body>
+</html>
