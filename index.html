@@ -150,3 +150,41 @@ result.textContent="Impossible de traduire. Vérifiez votre connexion Internet."
 
 </body>
 </html>
+
+<section id="inscription-entreprise" style="max-width:500px;margin:40px auto;padding:25px;border:1px solid #ddd;border-radius:15px;font-family:Arial;">
+  <h2>Inscrire mon entreprise</h2>
+  <p>Rejoignez POLYREPLY et communiquez avec le monde entier.</p>
+
+  <form id="formEntreprise">
+    <label>Nom de l'entreprise</label>
+    <input type="text" name="entreprise" required placeholder="Nom de votre entreprise" style="width:100%;padding:12px;margin:8px 0 16px;">
+
+    <label>Pays</label>
+    <input type="text" name="pays" required placeholder="Votre pays" style="width:100%;padding:12px;margin:8px 0 16px;">
+
+    <label>Secteur d'activité</label>
+    <input type="text" name="secteur" required placeholder="Ex : Commerce, tourisme..." style="width:100%;padding:12px;margin:8px 0 16px;">
+
+    <label>Nom du responsable</label>
+    <input type="text" name="responsable" required placeholder="Votre nom" style="width:100%;padding:12px;margin:8px 0 16px;">
+
+    <label>Email professionnel</label>
+    <input type="email" name="email" required placeholder="Email professionnel" style="width:100%;padding:12px;margin:8px 0 16px;">
+
+    <label>Mot de passe</label>
+    <input type="password" name="motdepasse" required minlength="8" placeholder="8 caractères minimum" style="width:100%;padding:12px;margin:8px 0 20px;">
+
+    <button type="submit" style="width:100%;padding:14px;background:#2457e8;color:white;border:0;border-radius:8px;font-size:16px;">
+      Créer mon compte entreprise
+    </button>
+  </form>
+  <p id="messageInscription"></p>
+</section>
+
+<script>
+document.getElementById("formEntreprise").addEventListener("submit", function(e) {
+  e.preventDefault();
+  document.getElementById("messageInscription").textContent =
+    "Formulaire prêt ! La connexion sécurisée doit encore être configurée.";
+});
+</script>
