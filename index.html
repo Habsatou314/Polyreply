@@ -36,57 +36,57 @@ width:100%;
 padding:13px;
 border:1px solid #cbd5e1;
 border-radius:9px;
-font-size:16px;
-}
+9:16px;
+px
 textarea{height:130px;resize:vertical}
-button{
-width:100%;
-padding:15px;
-margin-top:18px;
-border:0;
-border-radius:9px;
-background:#2563eb;
-color:white;
-font-size:16px;
-font-weight:bold;
-cursor:pointer;
+ {
+largeur : 100 % ;
+marge intérieure : 15 px ;
+marge supérieure : 18 px ;
+bordure : 0 ;
+bordure-radius : 9 px ;
+arrière-plan :#2563eb;
+couleur : blanc ;
+taille de police : 16 px ;
+police-weight : gras ;
+curseur : pointeur ;
 }
-button:hover{background:#1d4ed8}
-.secondary{background:#475569}
-.danger{background:#dc2626}
-#result,#authMessage,#accountStatus,#recoveryMessage{
-margin-top:15px;
-padding:15px;
-background:#eff6ff;
-border-radius:9px;
-white-space:pre-wrap;
-overflow-wrap:anywhere;
+bouton : survol { arrière-plan :#1d4ed8 }
+.secondaire { arrière-plan : #475569 }
+. danger { arrière-plan :#dc2626 }
+# résultat ,# message d'authentification ,# statut du compte ,# message de récupération {
+marge supérieure : 15 px ;
+marge intérieure : 15 px ;
+arrière-plan :#eff6ff;
+bordure-radius : 9 px ;
+espace blanc : pré-retour à la ligne ;
+débordement-wrap : n'importe où ;
 }
-.dashboard-item{
-background:#f1f5f9;
-padding:15px;
-border-radius:10px;
-margin:12px 0;
+. élément-tableau-de-tableau-de-bord {
+arrière-plan :#f1f5f9;
+marge intérieure : 15 px ;
+bordure-radius : 10 px ;
+marge : 12 px  0 ;
 }
-.history-item{
-border-bottom:1px solid #e2e8f0;
-padding:12px 0;
-overflow-wrap:anywhere;
+.élément -historique {
+bordure inférieure : 1 px  solide #e2e8f0;
+marge intérieure : 12 px  0 ;
+débordement-wrap : n'importe où ;
 }
-.history-item small{color:#64748b}
-[hidden]{display:none!important}
-footer{text-align:center;color:#64748b;padding:25px}
-</style>
-</head>
+.history -item  petit { couleur :#64748b }
+[ caché ] { afficher : aucun !important }
+pied de page { text-align : center ; color :#64748b; padding : 25 px }
+</ style >
+</ tête >
 
-<body>
+< corps >
 
-<header>
-<h1>🌍 POLYREPLY</h1>
-<p>La communication sans frontières pour les entreprises</p>
-</header>
+< en-tête >
+< h1 > 🌍 POLYREPLY </ h1 >
+< p > La communication sans frontières pour les entreprises </ p >
+</ en-tête >
 
-<main>
+< principal >
 
 <!-- TRADUCTEUR -->
 
@@ -262,7 +262,7 @@ minlength="8" autocomplete="new-password" required>
 <script>
 
 // CONNEXION SUPABASE
-
+let currentUser = null;
 const SUPABASE_URL = "https://ffgemrfeddtrkrievmdq.supabase.co";
 const SUPABASE_KEY = "sb_publishable_8Ty63CD2BgxGlpDKscpVFQ_eJ0gPSzH";
 
