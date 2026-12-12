@@ -269,46 +269,32 @@ const SUPABASE_KEY = "sb_publishable_8Ty63CD2BgxGlpDKscpVFQ_eJ0gPSzH";
 const client = supabase.createClient(
 SUPABASE_URL,
 SUPABASE_KEY
-);
 
-// HISTORIQUE LOCAL PAR COMPTE
+// HISTORIQUE SUPABASE
 
-let currentUser = null;
+async function loadHistory(){
 
-function historyKey(){
-return currentUser
-? "polyreply_history_" + currentUser.id
-: null;
-}
-
-function getHistory(){
-if(!historyKey()) return [];
-
-try{
-return JSON.parse(localStorage.getItem(historyKey())) || [];
-}catch(error){
-return [];
-}
-}
-
-function saveHistory(item){
 if(!currentUser) return;
 
-const history = getHistory();
-history.unshift(item);
+const {data,error} = await client
+.from("translations")
+.select("*")
+.eq("user_id",currentUser.id)
+.order("created_at",{ascending:false});
 
-localStorage.setItem(
-historyKey(),
-JSON.stringify(history.slice(0,50))
-);
-
-displayHistory();
+if(error){
+console.error(error);
+document.getElementById("dashboardMessage").textContent =
+"Erreur de chargement de l'historique.";
+return;
 }
 
-function displayHistory(){
+displayHistory(data || []);
+}
+
+function displayHistory(history){
 
 const list = document.getElementById("historyList");
-const history = getHistory();
 
 document.getElementById("historyCount").textContent =
 history.length;
@@ -320,28 +306,54 @@ list.textContent = "Aucune traduction enregistrée.";
 return;
 }
 
-history.forEach(item => {
+history.forEach(item=>{
 
 const div = document.createElement("div");
 div.className = "history-item";
 
 const date = document.createElement("small");
-date.textContent = item.date;
+date.textContent = new Date(item.created_at).toLocaleString("fr-FR");
 
 const languages = document.createElement("p");
-languages.textContent = item.source + " → " + item.target;
+languages.textContent =
+item.source_language + " → " + item.target_language;
 
 const original = document.createElement("p");
-original.textContent = "Message : " + item.original;
+original.textContent = "Message : " + item.original_text;
 
 const translated = document.createElement("p");
-translated.textContent = "Traduction : " + item.translated;
+translated.textContent = "Traduction : " + item.translated_text;
 
 div.append(date,languages,original,translated);
 list.appendChild(div);
 
 });
 }
+
+async function saveHistory(item){
+
+if(!currentUser) return;
+
+const {error} = await client
+.from("translations")
+.insert({
+user_id:currentUser.id,
+source_language:item.source,
+target_language:item.target,
+original_text:item.original,
+translated_text:item.translated
+});
+
+if(error){
+console.error(error);
+document.getElementById("dashboardMessage").textContent =
+"Traduction non enregistrée : " + error.message;
+return;
+}
+
+await loadHistory();
+
+  }
 
 // TRADUCTION
 
