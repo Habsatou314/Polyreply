@@ -393,14 +393,13 @@ const translation = data.responseData.translatedText;
 result.textContent = translation;
 
 if(currentUser){
-saveHistory({
-date:new Date().toLocaleString("fr-FR"),
+await saveHistory({
 source:source,
 target:target,
 original:message,
 translated:translation
 });
-}
+  }
 
 }else{
 result.textContent = "Traduction indisponible. Réessayez.";
