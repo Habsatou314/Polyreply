@@ -60,13 +60,14 @@ font-weight:bold;
 cursor:pointer;
 }
 button:hover{background:#1d4ed8}
-#result,#authMessage{
+#result,#authMessage,#accountStatus{
 margin-top:20px;
 padding:15px;
 background:#eff6ff;
 border-radius:9px;
 white-space:pre-wrap;
 }
+[hidden]{display:none!important}
 footer{text-align:center;color:#64748b;padding:25px}
 </style>
 </head>
@@ -145,8 +146,6 @@ footer{text-align:center;color:#64748b;padding:25px}
 
 <button type="submit">Créer mon compte entreprise</button>
 </form>
-
-<div id="authMessage" role="status"></div>
 </div>
 
 <div class="card">
@@ -174,6 +173,42 @@ Se déconnecter
 <p id="accountStatus"></p>
 </div>
 
+<!-- NOUVEAU : RÉINITIALISATION DU MOT DE PASSE -->
+
+<div class="card" id="recoveryCard" hidden>
+
+<h2>🔐 Nouveau mot de passe</h2>
+
+<p>Choisissez un nouveau mot de passe pour votre compte POLYREPLY.</p>
+
+<form id="recoveryForm">
+
+<label>Nouveau mot de passe</label>
+<input
+id="newPassword"
+type="password"
+minlength="8"
+autocomplete="new-password"
+required
+>
+
+<label>Confirmer le nouveau mot de passe</label>
+<input
+id="confirmPassword"
+type="password"
+minlength="8"
+autocomplete="new-password"
+required
+>
+
+<button type="submit">Enregistrer mon nouveau mot de passe</button>
+
+</form>
+
+<p id="recoveryMessage" role="status"></p>
+
+</div>
+
 </main>
 
 <footer>
@@ -185,7 +220,9 @@ Se déconnecter
 <script>
 
 // CONNEXION SUPABASE
+
 const SUPABASE_URL = "https://ffgemrfeddtrkrievmdq.supabase.co";
+
 const SUPABASE_KEY = "sb_publishable_8Ty63CD2BgxGlpDKscpVFQ_eJ0gPSzH";
 
 const client = supabase.createClient(
@@ -194,6 +231,7 @@ SUPABASE_KEY
 );
 
 // TRADUCTION
+
 async function translateText(){
 
 const message = document.getElementById("message").value.trim();
@@ -235,22 +273,20 @@ result.textContent = "Vérifiez votre connexion Internet.";
 }
 
 // INSCRIPTION ENTREPRISE
+
 document.getElementById("signupForm").addEventListener("submit", async function(e){
 
 e.preventDefault();
 
 const message = document.getElementById("authMessage");
-message.textContent = "Création du compte en cours...";
 
 try{
 
-const email = document.getElementById("signupEmail").value.trim();
-const password = document.getElementById("signupPassword").value;
-
 const {data,error} = await client.auth.signUp({
 
-email: email,
-password: password,
+email: document.getElementById("signupEmail").value.trim(),
+
+password: document.getElementById("signupPassword").value,
 
 options:{
 data:{
@@ -268,11 +304,9 @@ message.textContent = "Erreur : " + error.message;
 return;
 }
 
-if(data.session){
-message.textContent = "Votre compte entreprise a été créé avec succès !";
-}else{
-message.textContent = "Inscription enregistrée ! Consultez votre email pour confirmer votre compte.";
-}
+message.textContent = data.session
+? "Compte créé avec succès !"
+: "Inscription enregistrée ! Consultez votre email pour confirmer votre compte.";
 
 }catch(error){
 message.textContent = "Une erreur est survenue. Réessayez.";
@@ -281,18 +315,19 @@ message.textContent = "Une erreur est survenue. Réessayez.";
 });
 
 // CONNEXION
+
 document.getElementById("loginForm").addEventListener("submit", async function(e){
 
 e.preventDefault();
 
-const message = document.getElementById("authMessage");
-message.textContent = "Connexion en cours...";
+const message = document.getElementById("accountStatus");
 
 try{
 
-const {data,error} = await client.auth.signInWithPassword({
+const {error} = await client.auth.signInWithPassword({
 
 email: document.getElementById("loginEmail").value.trim(),
+
 password: document.getElementById("loginPassword").value
 
 });
@@ -311,10 +346,11 @@ message.textContent = "Une erreur est survenue.";
 });
 
 // MOT DE PASSE OUBLIÉ
+
 document.getElementById("resetButton").addEventListener("click", async function(){
 
 const email = document.getElementById("loginEmail").value.trim();
-const message = document.getElementById("authMessage");
+const message = document.getElementById("accountStatus");
 
 if(!email){
 message.textContent = "Entrez votre email dans le formulaire de connexion.";
@@ -326,12 +362,14 @@ message.textContent = "Envoi du lien de réinitialisation...";
 try{
 
 const {error} = await client.auth.resetPasswordForEmail(email, {
-redirectTo: window.location.origin
+
+redirectTo: window.location.origin + window.location.pathname
+
 });
 
 message.textContent = error
 ? "Erreur : " + error.message
-: "Consultez votre email pour réinitialiser votre mot de passe.";
+: "Consultez votre email pour choisir un nouveau mot de passe.";
 
 }catch(error){
 message.textContent = "Une erreur est survenue.";
@@ -339,20 +377,91 @@ message.textContent = "Une erreur est survenue.";
 
 });
 
+// AFFICHER LA PAGE DE RÉINITIALISATION
+
+function showRecoveryPage(){
+
+document.getElementById("recoveryCard").hidden = false;
+
+document.getElementById("recoveryCard").scrollIntoView({
+behavior:"smooth"
+});
+
+}
+
+// DÉTECTER LE LIEN DE RÉINITIALISATION
+
+client.auth.onAuthStateChange((event, session) => {
+
+if(event === "PASSWORD_RECOVERY"){
+showRecoveryPage();
+}
+
+updateAccount();
+
+});
+
+// NOUVEAU MOT DE PASSE
+
+document.getElementById("recoveryForm").addEventListener("submit", async function(e){
+
+e.preventDefault();
+
+const password = document.getElementById("newPassword").value;
+const confirmation = document.getElementById("confirmPassword").value;
+
+const message = document.getElementById("recoveryMessage");
+
+if(password.length < 8){
+message.textContent = "Le mot de passe doit contenir au moins 8 caractères.";
+return;
+}
+
+if(password !== confirmation){
+message.textContent = "Les deux mots de passe ne correspondent pas.";
+return;
+}
+
+message.textContent = "Enregistrement en cours...";
+
+try{
+
+const {error} = await client.auth.updateUser({
+password: password
+});
+
+if(error){
+message.textContent = "Erreur : " + error.message;
+return;
+}
+
+message.textContent = "Votre mot de passe a été modifié avec succès ! Vous pouvez maintenant vous connecter.";
+
+document.getElementById("recoveryForm").reset();
+
+}catch(error){
+message.textContent = "Une erreur est survenue. Réessayez.";
+}
+
+});
+
 // DÉCONNEXION
+
 document.getElementById("logoutButton").addEventListener("click", async function(){
 
 const {error} = await client.auth.signOut();
 
-document.getElementById("authMessage").textContent =
+document.getElementById("accountStatus").textContent =
 error ? error.message : "Vous êtes déconnecté.";
 
 });
 
 // AFFICHAGE DU COMPTE
+
 async function updateAccount(){
 
 const {data} = await client.auth.getSession();
+
 const user = data.session?.user;
 
 document.getElementById("accountStatus").textContent =
@@ -361,10 +470,6 @@ user ? "Compte connecté : " + user.email : "Aucun compte connecté.";
 document.getElementById("logoutButton").hidden = !user;
 
 }
-
-client.auth.onAuthStateChange(() => {
-updateAccount();
-});
 
 updateAccount();
 
