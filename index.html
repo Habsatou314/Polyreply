@@ -4,816 +4,597 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>POLYREPLY</title>
+<title>POLYREPLY - Traduction intelligente</title>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 
 <style>
 *{box-sizing:border-box}
-
 body{
-margin:0;
-font-family:Arial,sans-serif;
-background:#f3f5fb;
-color:#172554;
+  margin:0;
+  font-family:Arial,sans-serif;
+  background:#f3f5fb;
+  color:#172554;
 }
-
 header{
-background:#172554;
-color:white;
-padding:25px 18px;
-text-align:center;
+  background:#172554;
+  color:white;
+  padding:15px 20px;
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  flex-wrap:wrap;
+  gap:12px;
 }
-
-header h1{margin:0;font-size:30px}
-header p{margin:8px 0 0;color:#dbeafe}
-
-main{
-max-width:650px;
-margin:30px auto;
-padding:20px;
+.brand{display:flex;align-items:center;gap:12px}
+.logo{
+  width:48px;height:48px;
+  object-fit:contain;
+  border-radius:12px;
+  background:white;
 }
-
+.brand h1{font-size:21px;margin:0}
+header button{width:auto;margin:0}
+main{max-width:1000px;margin:25px auto;padding:15px}
+.hero{
+  background:linear-gradient(135deg,#172554,#2563eb);
+  color:white;
+  padding:30px 22px;
+  border-radius:20px;
+  text-align:center;
+  margin-bottom:22px;
+}
+.hero h2{font-size:28px;margin:0 0 12px}
+.hero p{line-height:1.6}
+.features{
+  display:grid;
+  grid-template-columns:repeat(auto-fit,minmax(180px,1fr));
+  gap:12px;
+  margin-top:22px;
+}
+.feature{
+  background:white;
+  color:#172554;
+  padding:17px;
+  border-radius:14px;
+}
+.feature strong{display:block;margin-bottom:8px}
 .card{
-background:white;
-padding:22px;
-border-radius:16px;
-box-shadow:0 4px 18px #00000012;
-margin-bottom:22px;
+  background:white;
+  padding:22px;
+  border-radius:17px;
+  margin-bottom:20px;
+  box-shadow:0 5px 20px #17255412;
 }
-
-label{
-display:block;
-font-weight:bold;
-margin:15px 0 8px;
+h2,h3{margin-top:0}
+input,select,textarea{
+  width:100%;
+  padding:13px;
+  margin:7px 0 14px;
+  border:1px solid #cbd5e1;
+  border-radius:9px;
+  font-size:15px;
+  background:white;
+  color:#172554;
 }
-
-select,textarea,input{
-width:100%;
-padding:13px;
-border:1px solid #cbd5e1;
-border-radius:9px;
-font-size:16px;
-}
-
-textarea{
-height:130px;
-resize:vertical;
-}
-
+textarea{min-height:120px;resize:vertical}
 button{
-width:100%;
-padding:15px;
-margin-top:18px;
-border:0;
-border-radius:9px;
-background:#2563eb;
-color:white;
-font-size:16px;
-font-weight:bold;
-cursor:pointer;
+  background:#2563eb;
+  color:white;
+  border:0;
+  border-radius:9px;
+  padding:13px 17px;
+  font-size:15px;
+  cursor:pointer;
+  margin:5px 3px 5px 0;
 }
-
+button:hover{background:#1d4ed8}
+button.secondary{background:#475569}
+button.danger{background:#dc2626}
 button:disabled{opacity:.6;cursor:not-allowed}
-.secondary{background:#475569}
-.danger{background:#dc2626}
-
-#result,#authMessage,#accountStatus,
-#dashboardMessage,#recoveryMessage{
-margin-top:15px;
-padding:15px;
-background:#eff6ff;
-border-radius:9px;
-overflow-wrap:anywhere;
-white-space:pre-wrap;
+.row{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.result{
+  background:#eff6ff;
+  padding:15px;
+  border-radius:10px;
+  min-height:55px;
+  white-space:pre-wrap;
+  overflow-wrap:anywhere;
 }
-
-.dashboard-item{
-background:#f1f5f9;
-padding:15px;
-border-radius:10px;
-margin:12px 0;
-}
-
+.small{font-size:13px;color:#64748b}
+.hidden{display:none!important}
+.message{padding:12px;border-radius:9px;margin:10px 0}
+.success{background:#dcfce7;color:#166534}
+.error{background:#fee2e2;color:#991b1b}
 .history-item{
-border-bottom:1px solid #e2e8f0;
-padding:12px 0;
-overflow-wrap:anywhere;
+  border:1px solid #e2e8f0;
+  padding:14px;
+  border-radius:10px;
+  margin:10px 0;
+  overflow-wrap:anywhere;
 }
-
-.history-item small{color:#64748b}
-
-[hidden]{display:none!important}
-
-footer{
-text-align:center;
-color:#64748b;
-padding:25px;
+.history-item p{margin:7px 0}
+footer{text-align:center;padding:25px;color:#64748b}
+@media(max-width:600px){
+  .row{grid-template-columns:1fr}
+  .hero h2{font-size:23px}
+  main{padding:10px}
+  .card{padding:17px}
 }
 </style>
 </head>
 
 <body>
-<img src="8a16e65aa88a8d7290de37b92458d60f61c0f8e3ee28129077da99f5089355f7.png" alt="Logo POLYREPLY" width="150">
+
 <header>
-<h1>🌍 POLYREPLY</h1>
-<p>La communication sans frontières pour les entreprises</p>
+  <div class="brand">
+    <img class="logo"
+      src="8a16e65aa88a8d7290de37b92458d60f61c0f8e3ee28129077da99f5089355f7.png"
+      alt="Logo POLYREPLY">
+    <h1>POLYREPLY</h1>
+  </div>
+  <div>
+    <button id="loginHeader" onclick="showSection('auth')">Connexion</button>
+    <button id="dashboardHeader" class="hidden" onclick="showSection('dashboard')">Mon compte</button>
+    <button id="logoutHeader" class="secondary hidden" onclick="logout()">Déconnexion</button>
+  </div>
 </header>
 
 <main>
 
-<!-- TRADUCTEUR -->
+<section class="hero">
+  <h2>Comprenez le monde, sans frontière.</h2>
+  <p>
+    POLYREPLY vous aide à traduire vos textes et à communiquer
+    dans plusieurs langues simplement.
+  </p>
 
-<div class="card">
-<h2>🌐 Traducteur intelligent</h2>
-<p>Traduisez vos messages pour communiquer avec le monde entier.</p>
+  <div class="features">
+    <div class="feature">
+      <strong>🌍 Traduction</strong>
+      Traduisez vos textes dans plusieurs langues.
+    </div>
+    <div class="feature">
+      <strong>👤 Compte personnel</strong>
+      Créez votre compte et retrouvez votre espace.
+    </div>
+    <div class="feature">
+      <strong>📚 Historique</strong>
+      Retrouvez vos traductions enregistrées.
+    </div>
+  </div>
+</section>
 
-<label>Langue du message</label>
-<select id="source">
-<option value="fr">Français</option>
-<option value="en">Anglais</option>
-<option value="es">Espagnol</option>
-<option value="de">Allemand</option>
-<option value="it">Italien</option>
-<option value="pt">Portugais</option>
-<option value="ar">Arabe</option>
-<option value="zh">Chinois</option>
-<option value="ja">Japonais</option>
-<option value="tr">Turc</option>
-</select>
+<section id="translator" class="card">
+  <h2>🌍 Traducteur</h2>
 
-<label>Langue de traduction</label>
-<select id="target">
-<option value="en">Anglais</option>
-<option value="fr">Français</option>
-<option value="es">Espagnol</option>
-<option value="de">Allemand</option>
-<option value="it">Italien</option>
-<option value="pt">Portugais</option>
-<option value="ar">Arabe</option>
-<option value="zh">Chinois</option>
-<option value="ja">Japonais</option>
-<option value="tr">Turc</option>
-</select>
+  <label for="sourceLang">Langue du texte</label>
+  <select id="sourceLang">
+    <option value="fr">Français</option>
+    <option value="en">Anglais</option>
+    <option value="es">Espagnol</option>
+    <option value="de">Allemand</option>
+    <option value="it">Italien</option>
+    <option value="pt">Portugais</option>
+    <option value="ar">Arabe</option>
+    <option value="zh-CN">Chinois</option>
+    <option value="ru">Russe</option>
+    <option value="tr">Turc</option>
+    <option value="nl">Néerlandais</option>
+    <option value="ja">Japonais</option>
+    <option value="hi">Hindi</option>
+    <option value="wo">Wolof</option>
+  </select>
 
-<label>Votre message professionnel</label>
-<textarea id="message" placeholder="Écrivez votre message ici..."></textarea>
+  <label for="targetLang">Traduire vers</label>
+  <select id="targetLang">
+    <option value="en">Anglais</option>
+    <option value="fr">Français</option>
+    <option value="es">Espagnol</option>
+    <option value="de">Allemand</option>
+    <option value="it">Italien</option>
+    <option value="pt">Portugais</option>
+    <option value="ar">Arabe</option>
+    <option value="zh-CN">Chinois</option>
+    <option value="ru">Russe</option>
+    <option value="tr">Turc</option>
+    <option value="nl">Néerlandais</option>
+    <option value="ja">Japonais</option>
+    <option value="hi">Hindi</option>
+    <option value="wo">Wolof</option>
+  </select>
 
-<button id="translateButton" onclick="translateText()">
-Traduire mon message
-</button>
+  <label for="originalText">Votre texte</label>
+  <textarea id="originalText" placeholder="Écrivez votre texte ici..."></textarea>
 
-<div id="result">Votre traduction apparaîtra ici.</div>
-</div>
+  <button id="translateButton" onclick="translateText()">Traduire</button>
+  <button class="secondary" onclick="clearTranslation()">Effacer</button>
 
-<!-- INSCRIPTION -->
+  <h3>Résultat</h3>
+  <div id="translatedText" class="result">Votre traduction apparaîtra ici.</div>
+  <button onclick="copyTranslation()">Copier la traduction</button>
+  <p class="small">La traduction est fournie par le service MyMemory. La disponibilité des langues peut varier.</p>
+  <div id="translateMessage"></div>
+</section>
 
-<div class="card" id="signupCard">
-<h2>Créer un compte entreprise</h2>
-<p>Rejoignez POLYREPLY.</p>
+<section id="auth" class="card">
+  <h2>👤 Mon compte POLYREPLY</h2>
 
-<form id="signupForm">
+  <div id="authMessage"></div>
 
-<label>Nom de l'entreprise</label>
-<input id="entreprise" required>
+  <h3>Créer un compte</h3>
+  <input id="signupName" type="text" placeholder="Votre nom">
+  <input id="signupEmail" type="email" placeholder="Adresse e-mail">
+  <input id="signupPassword" type="password" placeholder="Mot de passe">
+  <button onclick="signup()">Créer mon compte</button>
 
-<label>Pays</label>
-<input id="pays" required>
+  <hr>
 
-<label>Secteur d'activité</label>
-<input id="secteur" required>
+  <h3>Se connecter</h3>
+  <input id="loginEmail" type="email" placeholder="Adresse e-mail">
+  <input id="loginPassword" type="password" placeholder="Mot de passe">
+  <button onclick="login()">Connexion</button>
 
-<label>Nom du responsable</label>
-<input id="responsable" required>
+  <p><button class="secondary" onclick="showSection('forgot')">Mot de passe oublié ?</button></p>
+</section>
 
-<label>Email professionnel</label>
-<input id="signupEmail" type="email" required>
+<section id="forgot" class="card hidden">
+  <h2>Récupération du mot de passe</h2>
+  <p>Indiquez votre adresse e-mail pour recevoir un lien de réinitialisation.</p>
+  <input id="resetEmail" type="email" placeholder="Votre adresse e-mail">
+  <button onclick="sendResetEmail()">Envoyer le lien</button>
 
-<label>Mot de passe</label>
-<input id="signupPassword" type="password" minlength="8" required>
+  <div id="resetMessage"></div>
 
-<button type="submit">Créer mon compte entreprise</button>
-</form>
+  <div id="newPasswordArea" class="hidden">
+    <h3>Choisir un nouveau mot de passe</h3>
+    <input id="newPassword" type="password" placeholder="Nouveau mot de passe">
+    <button onclick="updatePassword()">Enregistrer le nouveau mot de passe</button>
+  </div>
+</section>
 
-<p id="authMessage"></p>
-</div>
+<section id="dashboard" class="card hidden">
+  <h2>Mon tableau de bord</h2>
+  <div id="profileInfo"></div>
 
-<!-- CONNEXION -->
-
-<div class="card" id="loginCard">
-<h2>Connexion entreprise</h2>
-
-<form id="loginForm">
-
-<label>Email</label>
-<input id="loginEmail" type="email" required>
-
-<label>Mot de passe</label>
-<input id="loginPassword" type="password" required>
-
-<button type="submit">Se connecter</button>
-</form>
-
-<button type="button" id="resetButton" class="secondary">
-Mot de passe oublié ?
-</button>
-
-<p id="accountStatus"></p>
-</div>
-
-<!-- TABLEAU DE BORD -->
-
-<div class="card" id="dashboard" hidden>
-
-<h2>🏢 Mon espace entreprise</h2>
-<p>Bienvenue sur votre tableau de bord POLYREPLY.</p>
-
-<div class="dashboard-item">
-<h3>👤 Mon profil</h3>
-<p><strong>Entreprise :</strong> <span id="profileCompany">-</span></p>
-<p><strong>Responsable :</strong> <span id="profileManager">-</span></p>
-<p><strong>Pays :</strong> <span id="profileCountry">-</span></p>
-<p><strong>Secteur :</strong> <span id="profileSector">-</span></p>
-<p><strong>Email :</strong> <span id="profileEmail">-</span></p>
-</div>
-
-<div class="dashboard-item">
-<h3>🌍 Mes traductions</h3>
-<p>Nombre de traductions enregistrées :</p>
-<h2 id="historyCount">0</h2>
-</div>
-
-<div class="dashboard-item">
-<h3>📚 Historique des traductions</h3>
-<div id="historyList">Aucune traduction enregistrée.</div>
-
-<button type="button" id="clearHistory" class="danger">
-Effacer mon historique
-</button>
-</div>
-
-<button type="button" id="logoutButton" class="secondary">
-Se déconnecter
-</button>
-
-<p id="dashboardMessage"></p>
-</div>
-
-<!-- RÉINITIALISATION MOT DE PASSE -->
-
-<div class="card" id="recoveryCard" hidden>
-
-<h2>🔐 Nouveau mot de passe</h2>
-<p>Choisissez un nouveau mot de passe.</p>
-
-<form id="recoveryForm">
-
-<label>Nouveau mot de passe</label>
-<input id="newPassword" type="password"
-minlength="8" autocomplete="new-password" required>
-
-<label>Confirmer le nouveau mot de passe</label>
-<input id="confirmPassword" type="password"
-minlength="8" autocomplete="new-password" required>
-
-<button type="submit">Enregistrer mon nouveau mot de passe</button>
-
-</form>
-
-<p id="recoveryMessage"></p>
-</div>
+  <h3>📚 Mon historique de traductions</h3>
+  <button onclick="loadHistory()">Actualiser l'historique</button>
+  <div id="historyList">Chargement...</div>
+</section>
 
 </main>
 
 <footer>
-© 2026 POLYREPLY - Tous droits réservés
+  © 2026 POLYREPLY - Tous droits réservés
 </footer>
 
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-
 <script>
-
-// ==================================
-// CONNEXION SUPABASE
-// ==================================
-
 const SUPABASE_URL = "https://ffgemrfeddtrkrievmdq.supabase.co";
-
 const SUPABASE_KEY = "sb_publishable_8Ty63CD2BgxGlpDKscpVFQ_eJ0gPSzH";
 
-const client = supabase.createClient(
-SUPABASE_URL,
-SUPABASE_KEY
+const client = window.supabase.createClient(
+  SUPABASE_URL,
+  SUPABASE_KEY
 );
 
 let currentUser = null;
+let lastTranslation = "";
 
-
-// ==================================
-// HISTORIQUE SUPABASE
-// ==================================
-
-async function loadHistory(){
-
-if(!currentUser) return;
-
-const {data,error} = await client
-.from("translations")
-.select("*")
-.eq("user_id",currentUser.id)
-.order("created_at",{ascending:false});
-
-if(error){
-console.error(error);
-document.getElementById("dashboardMessage").textContent =
-"Erreur de chargement : " + error.message;
-return;
+function showMessage(id, message, type="success"){
+  const el = document.getElementById(id);
+  el.innerHTML = "";
+  const div = document.createElement("div");
+  div.className = "message " + type;
+  div.textContent = message;
+  el.appendChild(div);
 }
 
-displayHistory(data || []);
-
+function showSection(section){
+  ["auth","forgot","dashboard"].forEach(id=>{
+    document.getElementById(id).classList.add("hidden");
+  });
+  document.getElementById(section).classList.remove("hidden");
+  if(section === "dashboard") loadHistory();
+  document.getElementById(section).scrollIntoView({behavior:"smooth"});
 }
 
-
-function displayHistory(history){
-
-const list = document.getElementById("historyList");
-
-document.getElementById("historyCount").textContent =
-history.length;
-
-list.replaceChildren();
-
-if(history.length === 0){
-list.textContent = "Aucune traduction enregistrée.";
-return;
+function updateHeader(){
+  document.getElementById("loginHeader").classList.toggle("hidden",!!currentUser);
+  document.getElementById("dashboardHeader").classList.toggle("hidden",!currentUser);
+  document.getElementById("logoutHeader").classList.toggle("hidden",!currentUser);
 }
 
-history.forEach(item=>{
+async function signup(){
+  const name = document.getElementById("signupName").value.trim();
+  const email = document.getElementById("signupEmail").value.trim();
+  const password = document.getElementById("signupPassword").value;
 
-const div = document.createElement("div");
-div.className = "history-item";
+  if(!name || !email || !password){
+    return showMessage("authMessage","Remplissez tous les champs.","error");
+  }
+  if(password.length < 6){
+    return showMessage("authMessage","Le mot de passe doit contenir au moins 6 caractères.","error");
+  }
 
-const date = document.createElement("small");
-date.textContent =
-new Date(item.created_at).toLocaleString("fr-FR");
+  const {data,error} = await client.auth.signUp({
+    email,
+    password,
+    options:{data:{full_name:name}}
+  });
 
-const languages = document.createElement("p");
-languages.textContent =
-item.source_language + " → " + item.target_language;
+  if(error){
+    return showMessage("authMessage",error.message,"error");
+  }
 
-const original = document.createElement("p");
-original.textContent = "Message : " + item.original_text;
-
-const translated = document.createElement("p");
-translated.textContent = "Traduction : " + item.translated_text;
-
-div.append(date,languages,original,translated);
-list.appendChild(div);
-
-});
-
+  if(data.session){
+    currentUser = data.user;
+    updateHeader();
+    showMessage("authMessage","Compte créé avec succès !");
+    showSection("dashboard");
+  }else{
+    showMessage("authMessage","Compte créé. Consultez votre boîte e-mail pour confirmer votre inscription.");
+  }
 }
 
+async function login(){
+  const email = document.getElementById("loginEmail").value.trim();
+  const password = document.getElementById("loginPassword").value;
 
-async function saveHistory(item){
+  if(!email || !password){
+    return showMessage("authMessage","Entrez votre e-mail et votre mot de passe.","error");
+  }
 
-if(!currentUser) return;
+  const {data,error} = await client.auth.signInWithPassword({email,password});
 
-const {error} = await client
-.from("translations")
-.insert({
-user_id:currentUser.id,
-source_language:item.source,
-target_language:item.target,
-original_text:item.original,
-translated_text:item.translated
-});
+  if(error){
+    return showMessage("authMessage",error.message,"error");
+  }
 
-if(error){
-console.error(error);
-document.getElementById("dashboardMessage").textContent =
-"Traduction non enregistrée : " + error.message;
-return;
+  currentUser = data.user;
+  updateHeader();
+  showMessage("authMessage","Connexion réussie !");
+  showSection("dashboard");
 }
 
-await loadHistory();
-
+async function logout(){
+  const {error} = await client.auth.signOut();
+  if(error){
+    showMessage("authMessage",error.message,"error");
+    return;
+  }
+  currentUser = null;
+  updateHeader();
+  showSection("auth");
+  showMessage("authMessage","Vous êtes déconnecté.");
 }
 
+async function sendResetEmail(){
+  const email = document.getElementById("resetEmail").value.trim();
 
-// ==================================
-// TRADUCTION
-// ==================================
+  if(!email){
+    return showMessage("resetMessage","Entrez votre adresse e-mail.","error");
+  }
+
+  const {error} = await client.auth.resetPasswordForEmail(email,{
+    redirectTo:window.location.origin + window.location.pathname
+  });
+
+  if(error){
+    return showMessage("resetMessage",error.message,"error");
+  }
+  showMessage("resetMessage","Si cette adresse est associée à un compte, un e-mail de réinitialisation sera envoyé.");
+}
+
+async function updatePassword(){
+  const password = document.getElementById("newPassword").value;
+
+  if(password.length < 6){
+    return showMessage("resetMessage","Le mot de passe doit contenir au moins 6 caractères.","error");
+  }
+
+  const {error} = await client.auth.updateUser({password});
+
+  if(error){
+    return showMessage("resetMessage",error.message,"error");
+  }
+
+  showMessage("resetMessage","Votre mot de passe a été modifié.");
+  document.getElementById("newPasswordArea").classList.add("hidden");
+}
 
 async function translateText(){
+  const text = document.getElementById("originalText").value.trim();
+  const source = document.getElementById("sourceLang").value;
+  const target = document.getElementById("targetLang").value;
+  const button = document.getElementById("translateButton");
 
-const message = document.getElementById("message").value.trim();
-const source = document.getElementById("source").value;
-const target = document.getElementById("target").value;
-const result = document.getElementById("result");
-const button = document.getElementById("translateButton");
+  if(!text){
+    return showMessage("translateMessage","Écrivez un texte à traduire.","error");
+  }
+  if(source === target){
+    return showMessage("translateMessage","Choisissez deux langues différentes.","error");
+  }
 
-if(!message){
-result.textContent = "Veuillez écrire un message.";
-return;
+  button.disabled = true;
+  button.textContent = "Traduction en cours...";
+  document.getElementById("translatedText").textContent = "Veuillez patienter...";
+  document.getElementById("translateMessage").innerHTML = "";
+
+  try{
+    const url = "https://api.mymemory.translated.net/get?q=" +
+      encodeURIComponent(text) + "&langpair=" +
+      encodeURIComponent(source + "|" + target);
+
+    const response = await fetch(url);
+    if(!response.ok) throw new Error("Le service de traduction ne répond pas.");
+
+    const data = await response.json();
+
+    if(data.responseStatus !== 200 || !data.responseData?.translatedText){
+      throw new Error(data.responseDetails || "Traduction indisponible.");
+    }
+
+    lastTranslation = data.responseData.translatedText;
+    document.getElementById("translatedText").textContent = lastTranslation;
+
+    if(currentUser){
+      await saveTranslation(text,lastTranslation,source,target);
+    }else{
+      showMessage("translateMessage","Traduction terminée. Connectez-vous pour enregistrer vos traductions.");
+    }
+  }catch(error){
+    showMessage("translateMessage",error.message,"error");
+    document.getElementById("translatedText").textContent = "La traduction n'a pas pu être effectuée.";
+  }finally{
+    button.disabled = false;
+    button.textContent = "Traduire";
+  }
 }
 
-if(source === target){
-result.textContent = "Choisissez deux langues différentes.";
-return;
+async function saveTranslation(original,translated,source,target){
+  if(!currentUser) return;
+
+  const {error} = await client.from("translations").insert({
+    user_id:currentUser.id,
+    source_language:source,
+    target_language:target,
+    original_text:original,
+    translated_text:translated
+  });
+
+  if(error){
+    showMessage("translateMessage","Traduction terminée, mais l'enregistrement a échoué : " + error.message,"error");
+  }else{
+    showMessage("translateMessage","Traduction terminée et enregistrée dans votre historique.");
+  }
 }
 
-button.disabled = true;
-result.textContent = "Traduction en cours...";
-
-try{
-
-const url =
-"https://api.mymemory.translated.net/get?q=" +
-encodeURIComponent(message) +
-"&langpair=" + source + "|" + target;
-
-const response = await fetch(url);
-const data = await response.json();
-
-if(data.responseStatus === 200){
-
-const translation = data.responseData.translatedText;
-
-result.textContent = translation;
-
-if(currentUser){
-await saveHistory({
-source:source,
-target:target,
-original:message,
-translated:translation
-});
+function clearTranslation(){
+  document.getElementById("originalText").value = "";
+  document.getElementById("translatedText").textContent = "Votre traduction apparaîtra ici.";
+  document.getElementById("translateMessage").innerHTML = "";
+  lastTranslation = "";
 }
 
-}else{
-result.textContent = "Traduction indisponible. Réessayez.";
+async function copyTranslation(){
+  if(!lastTranslation){
+    return showMessage("translateMessage","Aucune traduction à copier.","error");
+  }
+  try{
+    await navigator.clipboard.writeText(lastTranslation);
+    showMessage("translateMessage","Traduction copiée !");
+  }catch(error){
+    showMessage("translateMessage","La copie automatique n'est pas disponible sur cet appareil.","error");
+  }
 }
 
-}catch(error){
+async function loadHistory(){
+  if(!currentUser){
+    document.getElementById("historyList").textContent = "Connectez-vous pour consulter votre historique.";
+    return;
+  }
 
-console.error(error);
-result.textContent = "Vérifiez votre connexion Internet.";
+  const name = currentUser.user_metadata?.full_name || currentUser.email;
+  document.getElementById("profileInfo").textContent =
+    "Bienvenue " + name + " — " + currentUser.email;
 
-}finally{
+  const list = document.getElementById("historyList");
+  list.textContent = "Chargement de votre historique...";
 
-button.disabled = false;
+  const {data,error} = await client
+    .from("translations")
+    .select("*")
+    .eq("user_id",currentUser.id)
+    .order("created_at",{ascending:false})
+    .limit(50);
 
+  if(error){
+    list.textContent = "Erreur de chargement : " + error.message;
+    return;
+  }
+
+  list.innerHTML = "";
+
+  if(!data || data.length === 0){
+    list.textContent = "Aucune traduction enregistrée pour le moment.";
+    return;
+  }
+
+  data.forEach(item=>{
+    const article = document.createElement("article");
+    article.className = "history-item";
+
+    const date = item.created_at
+      ? new Date(item.created_at).toLocaleString("fr-FR")
+      : "";
+
+    const title = document.createElement("strong");
+    title.textContent = item.source_language + " → " + item.target_language;
+
+    const original = document.createElement("p");
+    original.textContent = "Texte : " + item.original_text;
+
+    const translated = document.createElement("p");
+    translated.textContent = "Traduction : " + item.translated_text;
+
+    const small = document.createElement("p");
+    small.className = "small";
+    small.textContent = date;
+
+    const deleteButton = document.createElement("button");
+    deleteButton.className = "danger";
+    deleteButton.textContent = "Supprimer";
+    deleteButton.addEventListener("click",()=>deleteTranslation(item.id));
+
+    article.append(title,original,translated,small,deleteButton);
+    list.appendChild(article);
+  });
 }
 
+async function deleteTranslation(id){
+  if(!confirm("Supprimer cette traduction de votre historique ?")) return;
+
+  const {error} = await client
+    .from("translations")
+    .delete()
+    .eq("id",id)
+    .eq("user_id",currentUser.id);
+
+  if(error){
+    alert("Impossible de supprimer : " + error.message);
+    return;
+  }
+  loadHistory();
 }
 
+async function initialize(){
+  const {data} = await client.auth.getSession();
+  currentUser = data.session?.user || null;
+  updateHeader();
 
-// ==================================
-// INSCRIPTION ENTREPRISE
-// ==================================
+  if(currentUser){
+    document.getElementById("profileInfo").textContent =
+      "Bienvenue " + (currentUser.user_metadata?.full_name || currentUser.email);
+  }
 
-document.getElementById("signupForm")
-.addEventListener("submit",async function(e){
+  client.auth.onAuthStateChange((event,session)=>{
+    currentUser = session?.user || null;
+    updateHeader();
 
-e.preventDefault();
+    if(event === "PASSWORD_RECOVERY"){
+      document.getElementById("newPasswordArea").classList.remove("hidden");
+      showSection("forgot");
+    }
+  });
 
-const message = document.getElementById("authMessage");
-
-message.textContent = "Création du compte en cours...";
-
-try{
-
-const {data,error} = await client.auth.signUp({
-
-email:document.getElementById("signupEmail").value.trim(),
-
-password:document.getElementById("signupPassword").value,
-
-options:{
-data:{
-entreprise:document.getElementById("entreprise").value.trim(),
-pays:document.getElementById("pays").value.trim(),
-secteur:document.getElementById("secteur").value.trim(),
-responsable:document.getElementById("responsable").value.trim()
-}
+  const hash = window.location.hash;
+  if(hash.includes("type=recovery")){
+    showSection("forgot");
+    document.getElementById("newPasswordArea").classList.remove("hidden");
+  }
 }
 
-});
-
-if(error){
-message.textContent = "Erreur : " + error.message;
-return;
-}
-
-message.textContent = data.session
-? "Compte créé avec succès !"
-: "Inscription enregistrée ! Consultez votre email pour confirmer votre compte.";
-
-}catch(error){
-
-console.error(error);
-message.textContent = "Une erreur est survenue. Réessayez.";
-
-}
-
-});
-
-
-// ==================================
-// CONNEXION
-// ==================================
-
-document.getElementById("loginForm")
-.addEventListener("submit",async function(e){
-
-e.preventDefault();
-
-const message = document.getElementById("accountStatus");
-
-message.textContent = "Connexion en cours...";
-
-try{
-
-const {error} = await client.auth.signInWithPassword({
-
-email:document.getElementById("loginEmail").value.trim(),
-
-password:document.getElementById("loginPassword").value
-
-});
-
-if(error){
-message.textContent = "Erreur : " + error.message;
-return;
-}
-
-message.textContent = "Connexion réussie !";
-
-}catch(error){
-
-console.error(error);
-message.textContent = "Une erreur est survenue.";
-
-}
-
-});
-
-
-// ==================================
-// MOT DE PASSE OUBLIÉ
-// ==================================
-
-document.getElementById("resetButton")
-.addEventListener("click",async function(){
-
-const email =
-document.getElementById("loginEmail").value.trim();
-
-const message =
-document.getElementById("accountStatus");
-
-if(!email){
-message.textContent =
-"Entrez votre email dans le formulaire de connexion.";
-return;
-}
-
-message.textContent = "Envoi du lien de réinitialisation...";
-
-try{
-
-const {error} = await client.auth.resetPasswordForEmail(email,{
-
-redirectTo:window.location.origin + window.location.pathname
-
-});
-
-message.textContent = error
-? "Erreur : " + error.message
-: "Consultez votre email pour choisir un nouveau mot de passe.";
-
-}catch(error){
-
-console.error(error);
-message.textContent = "Une erreur est survenue.";
-
-}
-
-});
-
-
-// ==================================
-// PAGE DE RÉINITIALISATION
-// ==================================
-
-function showRecoveryPage(){
-
-document.getElementById("recoveryCard").hidden = false;
-
-document.getElementById("recoveryCard").scrollIntoView({
-behavior:"smooth"
-});
-
-}
-
-
-// ==================================
-// NOUVEAU MOT DE PASSE
-// ==================================
-
-document.getElementById("recoveryForm")
-.addEventListener("submit",async function(e){
-
-e.preventDefault();
-
-const password =
-document.getElementById("newPassword").value;
-
-const confirmation =
-document.getElementById("confirmPassword").value;
-
-const message =
-document.getElementById("recoveryMessage");
-
-if(password.length < 8){
-message.textContent =
-"Le mot de passe doit contenir au moins 8 caractères.";
-return;
-}
-
-if(password !== confirmation){
-message.textContent =
-"Les deux mots de passe ne correspondent pas.";
-return;
-}
-
-message.textContent = "Enregistrement en cours...";
-
-try{
-
-const {error} = await client.auth.updateUser({
-password:password
-});
-
-if(error){
-message.textContent = "Erreur : " + error.message;
-return;
-}
-
-message.textContent =
-"Votre mot de passe a été modifié avec succès !";
-
-document.getElementById("recoveryForm").reset();
-
-}catch(error){
-
-console.error(error);
-message.textContent = "Une erreur est survenue. Réessayez.";
-
-}
-
-});
-
-
-// ==================================
-// TABLEAU DE BORD
-// ==================================
-
-function updateDashboard(user){
-
-currentUser = user;
-
-const dashboard = document.getElementById("dashboard");
-
-document.getElementById("signupCard").hidden = !!user;
-document.getElementById("loginCard").hidden = !!user;
-
-dashboard.hidden = !user;
-
-if(!user){
-document.getElementById("historyCount").textContent = "0";
-document.getElementById("historyList").textContent =
-"Aucune traduction enregistrée.";
-return;
-}
-
-const info = user.user_metadata || {};
-
-document.getElementById("profileCompany").textContent =
-info.entreprise || "Non renseigné";
-
-document.getElementById("profileManager").textContent =
-info.responsable || "Non renseigné";
-
-document.getElementById("profileCountry").textContent =
-info.pays || "Non renseigné";
-
-document.getElementById("profileSector").textContent =
-info.secteur || "Non renseigné";
-
-document.getElementById("profileEmail").textContent =
-user.email || "";
-
-loadHistory();
-
-}
-
-
-// ==================================
-// SUIVI DE LA SESSION
-// ==================================
-
-async function updateAccount(){
-
-const {data,error} = await client.auth.getSession();
-
-if(error){
-document.getElementById("accountStatus").textContent =
-error.message;
-return;
-}
-
-const user = data.session?.user || null;
-
-updateDashboard(user);
-
-if(user){
-document.getElementById("accountStatus").textContent =
-"Compte connecté : " + user.email;
-}
-
-}
-
-client.auth.onAuthStateChange((event,session)=>{
-
-updateDashboard(session?.user || null);
-
-if(event === "PASSWORD_RECOVERY"){
-showRecoveryPage();
-}
-
-});
-
-updateAccount();
-
-
-// ==================================
-// DÉCONNEXION
-// ==================================
-
-document.getElementById("logoutButton")
-.addEventListener("click",async function(){
-
-const message =
-document.getElementById("dashboardMessage");
-
-message.textContent = "Déconnexion en cours...";
-
-const {error} = await client.auth.signOut();
-
-message.textContent = error
-? "Erreur : " + error.message
-: "Vous êtes déconnecté.";
-
-});
-
-
-// ==================================
-// EFFACER L'HISTORIQUE
-// ==================================
-
-document.getElementById("clearHistory")
-.addEventListener("click",async function(){
-
-if(!currentUser) return;
-
-if(!confirm("Voulez-vous vraiment effacer votre historique ?")){
-return;
-}
-
-const message =
-document.getElementById("dashboardMessage");
-
-message.textContent = "Suppression en cours...";
-
-const {error} = await client
-.from("translations")
-.delete()
-.eq("user_id",currentUser.id);
-
-if(error){
-
-message.textContent = "Erreur : " + error.message;
-return;
-
-}
-
-await loadHistory();
-
-message.textContent = "Historique effacé.";
-
-});
-
+initialize();
 </script>
 
 </body>
