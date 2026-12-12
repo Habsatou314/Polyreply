@@ -5,6 +5,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>POLYREPLY</title>
+
 <style>
 *{box-sizing:border-box}
 body{
@@ -31,13 +32,14 @@ background:white;
 padding:22px;
 border-radius:16px;
 box-shadow:0 4px 18px #00000012;
+margin-bottom:22px;
 }
 label{
 display:block;
 font-weight:bold;
 margin:15px 0 8px;
 }
-select,textarea{
+select,textarea,input{
 width:100%;
 padding:13px;
 border:1px solid #cbd5e1;
@@ -58,17 +60,17 @@ font-weight:bold;
 cursor:pointer;
 }
 button:hover{background:#1d4ed8}
-#result{
+#result,#authMessage{
 margin-top:20px;
 padding:15px;
 background:#eff6ff;
 border-radius:9px;
-min-height:60px;
 white-space:pre-wrap;
 }
 footer{text-align:center;color:#64748b;padding:25px}
 </style>
 </head>
+
 <body>
 
 <header>
@@ -77,6 +79,7 @@ footer{text-align:center;color:#64748b;padding:25px}
 </header>
 
 <main>
+
 <div class="card">
 <h2>Traducteur intelligent</h2>
 <p>Traduisez vos messages pour communiquer avec le monde entier.</p>
@@ -107,84 +110,213 @@ footer{text-align:center;color:#64748b;padding:25px}
 <textarea id="message" placeholder="Écrivez votre message ici..."></textarea>
 
 <button onclick="translateText()">Traduire mon message</button>
-
 <div id="result">Votre traduction apparaîtra ici.</div>
 </div>
+
+<div class="card">
+<h2>Créer un compte entreprise</h2>
+<p>Rejoignez POLYREPLY.</p>
+
+<form id="signupForm">
+<label>Nom de l'entreprise</label>
+<input id="entreprise" required>
+
+<label>Pays</label>
+<input id="pays" required>
+
+<label>Secteur d'activité</label>
+<input id="secteur" required>
+
+<label>Nom du responsable</label>
+<input id="responsable" required>
+
+<label>Email professionnel</label>
+<input id="signupEmail" type="email" required>
+
+<label>Mot de passe</label>
+<input id="signupPassword" type="password"
+minlength="8" required>
+
+<button type="submit">Créer mon compte entreprise</button>
+</form>
+
+<div id="authMessage" role="status"></div>
+</div>
+
+<div class="card">
+<h2>Connexion entreprise</h2>
+
+<form id="loginForm">
+<label>Email</label>
+<input id="loginEmail" type="email" required>
+
+<label>Mot de passe</label>
+<input id="loginPassword" type="password" required>
+
+<button type="submit">Se connecter</button>
+</form>
+
+<button type="button" id="resetButton">
+Mot de passe oublié ?
+</button>
+
+<button type="button" id="logoutButton" hidden>
+Se déconnecter
+</button>
+
+<p id="accountStatus"></p>
+</div>
+
 </main>
 
 <footer>
 © 2026 POLYREPLY - Tous droits réservés
 </footer>
 
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
 <script>
+// CONNEXION À SUPABASE
+const SUPABASE_URL = "https://ffgemrfeddtrkrievmdq.supabase.co";
+const SUPABASE_KEY = "sb_publishable_8Ty63CD2BgxGlpDKscpVFQ_eJ0gPSzH";
+
+const client = supabase.createClient(
+SUPABASE_URL,
+SUPABASE_KEY
+);
+
+// TRADUCTION
 async function translateText(){
-const message=document.getElementById("message").value.trim();
-const source=document.getElementById("source").value;
-const target=document.getElementById("target").value;
-const result=document.getElementById("result");
+const message = document.getElementById("message").value.trim();
+const source = document.getElementById("source").value;
+const target = document.getElementById("target").value;
+const result = document.getElementById("result");
 
 if(!message){
-result.textContent="Veuillez écrire un message.";
+result.textContent = "Veuillez écrire un message.";
 return;
 }
 
-result.textContent="Traduction en cours...";
+result.textContent = "Traduction en cours...";
 
 try{
-const url="https://api.mymemory.translated.net/get?q="+
-encodeURIComponent(message)+"&langpair="+source+"|"+target;
+const url = "https://api.mymemory.translated.net/get?q=" +
+encodeURIComponent(message) + "&langpair=" + source + "|" + target;
 
-const response=await fetch(url);
-const data=await response.json();
+const response = await fetch(url);
+const data = await response.json();
 
-if(data.responseStatus===200){
-result.textContent=data.responseData.translatedText;
+if(data.responseStatus === 200){
+result.textContent = data.responseData.translatedText;
 }else{
-result.textContent="La traduction n'est pas disponible pour le moment.";
+result.textContent = "Traduction indisponible.";
 }
 }catch(error){
-result.textContent="Impossible de traduire. Vérifiez votre connexion Internet.";
+result.textContent = "Vérifiez votre connexion Internet.";
 }
 }
+
+// INSCRIPTION ENTREPRISE
+document.getElementById("signupForm").addEventListener("submit", async function(e){
+e.preventDefault();
+
+const message = document.getElementById("authMessage");
+message.textContent = "Création du compte en cours...";
+
+const email = document.getElementById("signupEmail").value.trim();
+const password = document.getElementById("signupPassword").value;
+
+const {data,error} = await client.auth.signUp({
+email: email,
+password: password,
+options:{
+data:{
+entreprise: document.getElementById("entreprise").value.trim(),
+pays: document.getElementById("pays").value.trim(),
+secteur: document.getElementById("secteur").value.trim(),
+responsable: document.getElementById("responsable").value.trim()
+}
+}
+});
+
+if(error){
+message.textContent = "Erreur : " + error.message;
+return;
+}
+
+if(data.session){
+message.textContent = "Votre compte entreprise a été créé avec succès !";
+}else{
+message.textContent = "Inscription enregistrée ! Consultez votre email pour confirmer votre compte.";
+}
+});
+
+// CONNEXION
+document.getElementById("loginForm").addEventListener("submit", async function(e){
+e.preventDefault();
+
+const message = document.getElementById("authMessage");
+message.textContent = "Connexion en cours...";
+
+const {data,error} = await client.auth.signInWithPassword({
+email: document.getElementById("loginEmail").value.trim(),
+password: document.getElementById("loginPassword").value
+});
+
+if(error){
+message.textContent = "Erreur : " + error.message;
+return;
+}
+
+message.textContent = "Connexion réussie ! Bienvenue sur POLYREPLY.";
+});
+
+// MOT DE PASSE OUBLIÉ
+document.getElementById("resetButton").addEventListener("click", async function(){
+
+const email = document.getElementById("loginEmail").value.trim();
+const message = document.getElementById("authMessage");
+
+if(!email){
+message.textContent = "Entrez votre email dans le formulaire de connexion.";
+return;
+}
+
+message.textContent = "Envoi du lien de réinitialisation...";
+
+const {error} = await client.auth.resetPasswordForEmail(email, {
+redirectTo: window.location.origin
+});
+
+message.textContent = error
+? "Erreur : " + error.message
+: "Consultez votre email pour réinitialiser votre mot de passe.";
+});
+
+// DÉCONNEXION
+document.getElementById("logoutButton").addEventListener("click", async function(){
+const {error} = await client.auth.signOut();
+document.getElementById("authMessage").textContent =
+error ? error.message : "Vous êtes déconnecté.";
+});
+
+// AFFICHAGE DE LA SESSION
+async function updateAccount(){
+const {data} = await client.auth.getSession();
+const user = data.session?.user;
+
+document.getElementById("accountStatus").textContent =
+user ? "Compte connecté : " + user.email : "Aucun compte connecté.";
+
+document.getElementById("logoutButton").hidden = !user;
+}
+
+client.auth.onAuthStateChange(() => {
+updateAccount();
+});
+
+updateAccount();
 </script>
 
 </body>
 </html>
-
-<section id="inscription-entreprise" style="max-width:500px;margin:40px auto;padding:25px;border:1px solid #ddd;border-radius:15px;font-family:Arial;">
-  <h2>Inscrire mon entreprise</h2>
-  <p>Rejoignez POLYREPLY et communiquez avec le monde entier.</p>
-
-  <form id="formEntreprise">
-    <label>Nom de l'entreprise</label>
-    <input type="text" name="entreprise" required placeholder="Nom de votre entreprise" style="width:100%;padding:12px;margin:8px 0 16px;">
-
-    <label>Pays</label>
-    <input type="text" name="pays" required placeholder="Votre pays" style="width:100%;padding:12px;margin:8px 0 16px;">
-
-    <label>Secteur d'activité</label>
-    <input type="text" name="secteur" required placeholder="Ex : Commerce, tourisme..." style="width:100%;padding:12px;margin:8px 0 16px;">
-
-    <label>Nom du responsable</label>
-    <input type="text" name="responsable" required placeholder="Votre nom" style="width:100%;padding:12px;margin:8px 0 16px;">
-
-    <label>Email professionnel</label>
-    <input type="email" name="email" required placeholder="Email professionnel" style="width:100%;padding:12px;margin:8px 0 16px;">
-
-    <label>Mot de passe</label>
-    <input type="password" name="motdepasse" required minlength="8" placeholder="8 caractères minimum" style="width:100%;padding:12px;margin:8px 0 20px;">
-
-    <button type="submit" style="width:100%;padding:14px;background:#2457e8;color:white;border:0;border-radius:8px;font-size:16px;">
-      Créer mon compte entreprise
-    </button>
-  </form>
-  <p id="messageInscription"></p>
-</section>
-
-<script>
-document.getElementById("formEntreprise").addEventListener("submit", function(e) {
-  e.preventDefault();
-  document.getElementById("messageInscription").textContent =
-    "Formulaire prêt ! La connexion sécurisée doit encore être configurée.";
-});
-</script>
