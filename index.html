@@ -91,7 +91,11 @@ footer{text-align:center;color:#64748b;padding:25px}
 <option value="es">Espagnol</option>
 <option value="de">Allemand</option>
 <option value="it">Italien</option>
+<option value="pt">Portugais</option>
 <option value="ar">Arabe</option>
+<option value="zh">Chinois</option>
+<option value="ja">Japonais</option>
+<option value="tr">Turc</option>
 </select>
 
 <label>Langue de traduction</label>
@@ -101,9 +105,11 @@ footer{text-align:center;color:#64748b;padding:25px}
 <option value="es">Espagnol</option>
 <option value="de">Allemand</option>
 <option value="it">Italien</option>
-<option value="ar">Arabe</option>
 <option value="pt">Portugais</option>
+<option value="ar">Arabe</option>
 <option value="zh">Chinois</option>
+<option value="ja">Japonais</option>
+<option value="tr">Turc</option>
 </select>
 
 <label>Votre message professionnel</label>
@@ -118,6 +124,7 @@ footer{text-align:center;color:#64748b;padding:25px}
 <p>Rejoignez POLYREPLY.</p>
 
 <form id="signupForm">
+
 <label>Nom de l'entreprise</label>
 <input id="entreprise" required>
 
@@ -134,8 +141,7 @@ footer{text-align:center;color:#64748b;padding:25px}
 <input id="signupEmail" type="email" required>
 
 <label>Mot de passe</label>
-<input id="signupPassword" type="password"
-minlength="8" required>
+<input id="signupPassword" type="password" minlength="8" required>
 
 <button type="submit">Créer mon compte entreprise</button>
 </form>
@@ -147,6 +153,7 @@ minlength="8" required>
 <h2>Connexion entreprise</h2>
 
 <form id="loginForm">
+
 <label>Email</label>
 <input id="loginEmail" type="email" required>
 
@@ -176,7 +183,8 @@ Se déconnecter
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 
 <script>
-// CONNEXION À SUPABASE
+
+// CONNEXION SUPABASE
 const SUPABASE_URL = "https://ffgemrfeddtrkrievmdq.supabase.co";
 const SUPABASE_KEY = "sb_publishable_8Ty63CD2BgxGlpDKscpVFQ_eJ0gPSzH";
 
@@ -187,6 +195,7 @@ SUPABASE_KEY
 
 // TRADUCTION
 async function translateText(){
+
 const message = document.getElementById("message").value.trim();
 const source = document.getElementById("source").value;
 const target = document.getElementById("target").value;
@@ -197,11 +206,18 @@ result.textContent = "Veuillez écrire un message.";
 return;
 }
 
+if(source === target){
+result.textContent = "Choisissez deux langues différentes.";
+return;
+}
+
 result.textContent = "Traduction en cours...";
 
 try{
+
 const url = "https://api.mymemory.translated.net/get?q=" +
-encodeURIComponent(message) + "&langpair=" + source + "|" + target;
+encodeURIComponent(message) +
+"&langpair=" + source + "|" + target;
 
 const response = await fetch(url);
 const data = await response.json();
@@ -209,26 +225,33 @@ const data = await response.json();
 if(data.responseStatus === 200){
 result.textContent = data.responseData.translatedText;
 }else{
-result.textContent = "Traduction indisponible.";
+result.textContent = "Traduction indisponible. Réessayez.";
 }
+
 }catch(error){
 result.textContent = "Vérifiez votre connexion Internet.";
 }
+
 }
 
 // INSCRIPTION ENTREPRISE
 document.getElementById("signupForm").addEventListener("submit", async function(e){
+
 e.preventDefault();
 
 const message = document.getElementById("authMessage");
 message.textContent = "Création du compte en cours...";
 
+try{
+
 const email = document.getElementById("signupEmail").value.trim();
 const password = document.getElementById("signupPassword").value;
 
 const {data,error} = await client.auth.signUp({
+
 email: email,
 password: password,
+
 options:{
 data:{
 entreprise: document.getElementById("entreprise").value.trim(),
@@ -237,6 +260,7 @@ secteur: document.getElementById("secteur").value.trim(),
 responsable: document.getElementById("responsable").value.trim()
 }
 }
+
 });
 
 if(error){
@@ -249,18 +273,28 @@ message.textContent = "Votre compte entreprise a été créé avec succès !";
 }else{
 message.textContent = "Inscription enregistrée ! Consultez votre email pour confirmer votre compte.";
 }
+
+}catch(error){
+message.textContent = "Une erreur est survenue. Réessayez.";
+}
+
 });
 
 // CONNEXION
 document.getElementById("loginForm").addEventListener("submit", async function(e){
+
 e.preventDefault();
 
 const message = document.getElementById("authMessage");
 message.textContent = "Connexion en cours...";
 
+try{
+
 const {data,error} = await client.auth.signInWithPassword({
+
 email: document.getElementById("loginEmail").value.trim(),
 password: document.getElementById("loginPassword").value
+
 });
 
 if(error){
@@ -269,6 +303,11 @@ return;
 }
 
 message.textContent = "Connexion réussie ! Bienvenue sur POLYREPLY.";
+
+}catch(error){
+message.textContent = "Une erreur est survenue.";
+}
+
 });
 
 // MOT DE PASSE OUBLIÉ
@@ -284,6 +323,8 @@ return;
 
 message.textContent = "Envoi du lien de réinitialisation...";
 
+try{
+
 const {error} = await client.auth.resetPasswordForEmail(email, {
 redirectTo: window.location.origin
 });
@@ -291,17 +332,26 @@ redirectTo: window.location.origin
 message.textContent = error
 ? "Erreur : " + error.message
 : "Consultez votre email pour réinitialiser votre mot de passe.";
+
+}catch(error){
+message.textContent = "Une erreur est survenue.";
+}
+
 });
 
 // DÉCONNEXION
 document.getElementById("logoutButton").addEventListener("click", async function(){
+
 const {error} = await client.auth.signOut();
+
 document.getElementById("authMessage").textContent =
 error ? error.message : "Vous êtes déconnecté.";
+
 });
 
-// AFFICHAGE DE LA SESSION
+// AFFICHAGE DU COMPTE
 async function updateAccount(){
+
 const {data} = await client.auth.getSession();
 const user = data.session?.user;
 
@@ -309,6 +359,7 @@ document.getElementById("accountStatus").textContent =
 user ? "Compte connecté : " + user.email : "Aucun compte connecté.";
 
 document.getElementById("logoutButton").hidden = !user;
+
 }
 
 client.auth.onAuthStateChange(() => {
@@ -316,6 +367,7 @@ updateAccount();
 });
 
 updateAccount();
+
 </script>
 
 </body>
